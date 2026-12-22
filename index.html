@@ -30,9 +30,6 @@
       </a>
       <nav class="site-nav" aria-label="Navegación principal">
         <a href="#proyectos" class="nav-link" id="nav-proyectos">Proyectos</a>
-        <button type="button" class="nav-link nav-button" id="nav-manage-btn">
-          Gestionar archivos
-        </button>
         <a href="#contacto" class="nav-link" id="nav-contacto">Contacto</a>
       </nav>
     </div>
@@ -230,25 +227,6 @@
       <article class="modal-body">
         <figure class="modal-figure">
           <div class="modal-media-stage" id="modal-media-stage"></div>
-          <div class="modal-upload-bar">
-            <label class="upload-inline-btn" for="modal-file-input">
-              Subir o cambiar portada
-            </label>
-            <input
-              type="file"
-              id="modal-file-input"
-              accept="image/*"
-              class="sr-only"
-            />
-            <button
-              type="button"
-              class="text-action-btn"
-              id="modal-remove-cover-btn"
-              hidden
-            >
-              Quitar imagen
-            </button>
-          </div>
         </figure>
 
         <div class="modal-info">
@@ -274,47 +252,6 @@
           </div>
         </div>
       </article>
-    </div>
-  </dialog>
-
-  <!-- File & Portfolio Manager Drawer -->
-  <dialog class="manager-modal" id="manager-modal" aria-labelledby="manager-title">
-    <div class="manager-shell">
-      <div class="manager-topbar">
-        <div>
-          <p class="manager-eyebrow">Administración local</p>
-          <h2 class="manager-title" id="manager-title">Gestionar archivos y proyectos</h2>
-        </div>
-        <button
-          type="button"
-          class="modal-close"
-          id="manager-close-btn"
-          aria-label="Cerrar panel de archivos"
-        >
-          Cerrar <span aria-hidden="true">×</span>
-        </button>
-      </div>
-
-      <p class="manager-intro">
-        Sube imágenes de portada (fotogramas, miniaturas o fotos de platillos) para cada
-        proyecto o agrega nuevos enlaces. Todo se guarda en tu navegador y puedes exportar
-        tu archivo de respaldo en cualquier momento.
-      </p>
-
-      <div class="manager-actions">
-        <button type="button" class="action-btn-primary" id="export-json-btn">
-          Exportar datos (JSON)
-        </button>
-        <label class="action-btn-secondary" for="import-json-input">
-          Importar respaldo
-        </label>
-        <input type="file" id="import-json-input" accept="application/json" class="sr-only" />
-        <button type="button" class="action-btn-secondary" id="reset-defaults-btn">
-          Restaurar originales
-        </button>
-      </div>
-
-      <div class="manager-list" id="manager-list"></div>
     </div>
   </dialog>
 

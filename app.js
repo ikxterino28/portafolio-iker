@@ -1,11 +1,10 @@
 /**
  * Portafolio de Iker Gabriel Martínez del Valle
  * Datos extraídos de Portafolio_Actualizado.pdf.
- * Las portadas subidas y ediciones de enlaces se guardan localmente en el navegador.
+ * Para fijar portadas en el sitio público, sube las imágenes a assets/
+ * y actualiza el campo `cover` de cada proyecto (ej. "assets/tlali-nantli.jpg").
  */
-const STORAGE_KEY = "iker_portfolio_v1";
-
-const DEFAULT_PROJECTS = [
+const PROJECTS = [
   {
     id: "tlali-nantli",
     index: "01",
@@ -143,32 +142,6 @@ const DEFAULT_PROJECTS = [
   }
 ];
 
-function loadProjects() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return structuredClone(DEFAULT_PROJECTS);
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed) && parsed.length) {
-      return parsed;
-    }
-  } catch (err) {
-    console.warn("No se pudo leer localStorage:", err);
-  }
-  return structuredClone(DEFAULT_PROJECTS);
-}
-
-function saveProjects() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
-  } catch (err) {
-    alert(
-      "No se pudo guardar la imagen porque excede el límite de almacenamiento del navegador. Intenta con una imagen más ligera (JPG o WebP)."
-    );
-  }
-}
-
-let projects = loadProjects();
-
 const state = {
   category: "Todos",
   view: "gallery",
@@ -184,14 +157,11 @@ const indexView = document.getElementById("index-view");
 const indexList = document.getElementById("index-list");
 const viewGalleryBtn = document.getElementById("view-gallery-btn");
 const viewIndexBtn = document.getElementById("view-index-btn");
-const navManageBtn = document.getElementById("nav-manage-btn");
 
 const modal = document.getElementById("project-modal");
 const modalCounter = document.getElementById("modal-counter");
 const modalCloseBtn = document.getElementById("modal-close-btn");
 const modalMediaStage = document.getElementById("modal-media-stage");
-const modalFileInput = document.getElementById("modal-file-input");
-const modalRemoveCoverBtn = document.getElementById("modal-remove-cover-btn");
 const modalCategory = document.getElementById("modal-category");
 const modalTitle = document.getElementById("modal-title");
 const modalDescription = document.getElementById("modal-description");
@@ -201,18 +171,11 @@ const modalExternalLinks = document.getElementById("modal-external-links");
 const modalPrevBtn = document.getElementById("modal-prev-btn");
 const modalNextBtn = document.getElementById("modal-next-btn");
 
-const managerModal = document.getElementById("manager-modal");
-const managerCloseBtn = document.getElementById("manager-close-btn");
-const managerList = document.getElementById("manager-list");
-const exportJsonBtn = document.getElementById("export-json-btn");
-const importJsonInput = document.getElementById("import-json-input");
-const resetDefaultsBtn = document.getElementById("reset-defaults-btn");
-
 function getFilteredProjects() {
   if (state.category === "Todos") {
-    return projects;
+    return PROJECTS;
   }
-  return projects.filter((p) => p.categories.includes(state.category));
+  return PROJECTS.filter((p) => p.categories.includes(state.category));
 }
 
 function buildPlateMarkup(project) {
@@ -225,7 +188,7 @@ function buildPlateMarkup(project) {
       <div class="plate-num">${project.index}</div>
       <div class="plate-bottom">
         <span>${project.categories.join(" · ")}</span>
-        <span class="plate-hint">+ Subir portada</span>
+        <span class="plate-hint">Ver detalle →</span>
       </div>
     </div>
   `;
@@ -276,7 +239,7 @@ function renderProjects() {
         role="button"
         tabindex="0"
         data-project-id="${project.id}"
-        aria-label="Abrir detalles o subir portada de ${project.title}"
+        aria-label="Abrir detalles de ${project.title}"
       >
         ${renderMediaContent(project)}
       </div>
@@ -367,7 +330,6 @@ function populateModal(project) {
     list.length
   ).padStart(2, "0")}`;
   modalMediaStage.innerHTML = renderMediaContent(project);
-  modalRemoveCoverBtn.hidden = !project.cover;
   modalCategory.textContent = `${project.index} · ${project.context} · ${project.year}`;
   modalTitle.textContent = project.title;
   modalDescription.textContent = project.description;
@@ -403,7 +365,7 @@ function populateModal(project) {
 }
 
 function openProjectModal(projectId) {
-  const project = projects.find((p) => p.id === projectId);
+  const project = PROJECTS.find((p) => p.id === projectId);
   if (!project) return;
   state.activeProjectId = projectId;
   populateModal(project);
@@ -428,104 +390,6 @@ function stepModal(delta) {
   openProjectModal(list[nextIdx].id);
 }
 
-function handleCoverUpload(projectId, file) {
-  if (!file || !file.type.startsWith("image/")) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    const project = projects.find((p) => p.id === projectId);
-    if (!project) return;
-    project.cover = String(reader.result);
-    saveProjects();
-    renderProjects();
-    if (state.activeProjectId === projectId && modal.open) {
-      populateModal(project);
-    }
-    if (managerModal.open) {
-      renderManagerList();
-    }
-  };
-  reader.readAsDataURL(file);
-}
-
-function renderManagerList() {
-  managerList.innerHTML = "";
-  projects.forEach((project) => {
-    const row = document.createElement("div");
-    row.className = "manager-row";
-    const primaryUrl = project.links[0] ? project.links[0].url : "";
-    const inputId = `file-upload-${project.id}`;
-    const urlId = `url-edit-${project.id}`;
-
-    row.innerHTML = `
-      <div class="manager-thumb">
-        ${
-          project.cover
-            ? `<img src="${project.cover}" alt="${project.title}" />`
-            : `<span>${project.index}</span>`
-        }
-      </div>
-      <div class="manager-row-meta">
-        <h3>${project.title}</h3>
-        <p>${project.context} · ${project.year} · ${project.categories.join(" · ")}</p>
-        <input
-          type="url"
-          class="manager-row-url"
-          id="${urlId}"
-          value="${primaryUrl}"
-          aria-label="Enlace principal de ${project.title}"
-          placeholder="https://drive.google.com/..."
-        />
-      </div>
-      <div class="manager-row-actions">
-        <label class="upload-inline-btn" for="${inputId}">Subir portada</label>
-        <input type="file" id="${inputId}" accept="image/*" class="sr-only" />
-        ${
-          project.cover
-            ? `<button type="button" class="text-action-btn" data-remove="${project.id}">Quitar portada</button>`
-            : ""
-        }
-      </div>
-    `;
-
-    row.querySelector(`#${inputId}`).addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (file) handleCoverUpload(project.id, file);
-    });
-
-    row.querySelector(`#${urlId}`).addEventListener("change", (e) => {
-      const value = e.target.value.trim();
-      if (value && project.links[0]) {
-        project.links[0].url = value;
-        saveProjects();
-        renderProjects();
-      }
-    });
-
-    const removeBtn = row.querySelector(`[data-remove="${project.id}"]`);
-    if (removeBtn) {
-      removeBtn.addEventListener("click", () => {
-        project.cover = "";
-        saveProjects();
-        renderProjects();
-        renderManagerList();
-      });
-    }
-
-    managerList.appendChild(row);
-  });
-}
-
-function openManagerModal() {
-  renderManagerList();
-  managerModal.showModal();
-  document.body.style.overflow = "hidden";
-}
-
-function closeManagerModal() {
-  if (managerModal.open) managerModal.close();
-  document.body.style.overflow = "";
-}
-
 // Event Listeners
 filterTabs.forEach((tab) => {
   tab.addEventListener("click", () => setCategory(tab.dataset.category));
@@ -534,81 +398,13 @@ filterTabs.forEach((tab) => {
 viewGalleryBtn.addEventListener("click", () => setView("gallery"));
 viewIndexBtn.addEventListener("click", () => setView("index"));
 
-navManageBtn.addEventListener("click", openManagerModal);
-managerCloseBtn.addEventListener("click", closeManagerModal);
-
 modalCloseBtn.addEventListener("click", closeProjectModal);
 modalPrevBtn.addEventListener("click", () => stepModal(-1));
 modalNextBtn.addEventListener("click", () => stepModal(1));
 
-modalFileInput.addEventListener("change", (e) => {
-  const file = e.target.files[0];
-  if (file && state.activeProjectId) {
-    handleCoverUpload(state.activeProjectId, file);
-  }
-  e.target.value = "";
-});
-
-modalRemoveCoverBtn.addEventListener("click", () => {
-  if (!state.activeProjectId) return;
-  const project = projects.find((p) => p.id === state.activeProjectId);
-  if (!project) return;
-  project.cover = "";
-  saveProjects();
-  renderProjects();
-  populateModal(project);
-});
-
-exportJsonBtn.addEventListener("click", () => {
-  const blob = new Blob([JSON.stringify(projects, null, 2)], {
-    type: "application/json"
-  });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "portafolio-iker-datos.json";
-  a.click();
-  URL.revokeObjectURL(url);
-});
-
-importJsonInput.addEventListener("change", (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const data = JSON.parse(String(reader.result));
-      if (Array.isArray(data) && data.length) {
-        projects = data;
-        saveProjects();
-        renderProjects();
-        renderManagerList();
-      }
-    } catch {
-      alert("El archivo JSON no tiene un formato válido.");
-    }
-  };
-  reader.readAsText(file);
-  e.target.value = "";
-});
-
-resetDefaultsBtn.addEventListener("click", () => {
-  if (confirm("¿Restaurar los 7 proyectos originales del PDF?")) {
-    projects = structuredClone(DEFAULT_PROJECTS);
-    localStorage.removeItem(STORAGE_KEY);
-    renderProjects();
-    renderManagerList();
-  }
-});
-
 modal.addEventListener("cancel", (e) => {
   e.preventDefault();
   closeProjectModal();
-});
-
-managerModal.addEventListener("cancel", (e) => {
-  e.preventDefault();
-  closeManagerModal();
 });
 
 document.addEventListener("keydown", (event) => {
