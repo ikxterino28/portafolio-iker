@@ -740,6 +740,7 @@ button {
   aspect-ratio: 16 / 10;
   background-color: var(--surface);
   overflow: hidden;
+  cursor: pointer;
 }
 
 .modal-media-stage img {
@@ -751,8 +752,18 @@ button {
 .modal-upload-bar {
   margin-top: 0.85rem;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1.25rem;
+  gap: 0.75rem 1.25rem;
+}
+
+.upload-status {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.upload-status.is-error {
+  color: hsl(6, 58%, 40%);
 }
 
 .upload-inline-btn,

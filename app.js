@@ -160,10 +160,10 @@ function loadProjects() {
 function saveProjects() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+    return true;
   } catch (err) {
-    alert(
-      "No se pudo guardar la imagen porque excede el límite de almacenamiento del navegador. Intenta con una imagen más ligera (JPG o WebP)."
-    );
+    console.error("Error al guardar en localStorage:", err);
+    return false;
   }
 }
 
@@ -191,6 +191,7 @@ const modalCloseBtn = document.getElementById("modal-close-btn");
 const modalMediaStage = document.getElementById("modal-media-stage");
 const modalFileInput = document.getElementById("modal-file-input");
 const modalRemoveCoverBtn = document.getElementById("modal-remove-cover-btn");
+const modalUploadStatus = document.getElementById("modal-upload-status");
 const modalCategory = document.getElementById("modal-category");
 const modalTitle = document.getElementById("modal-title");
 const modalDescription = document.getElementById("modal-description");
@@ -360,6 +361,7 @@ function populateModal(project) {
   ).padStart(2, "0")}`;
   modalMediaStage.innerHTML = renderMediaContent(project);
   modalRemoveCoverBtn.hidden = !project.cover;
+  setUploadStatus("");
   modalCategory.textContent = `${project.index} · ${project.context} · ${project.year}`;
   modalTitle.textContent = project.title;
   modalDescription.textContent = project.description;
@@ -420,20 +422,75 @@ function stepModal(delta) {
   openProjectModal(list[nextIdx].id);
 }
 
-function handleCoverUpload(projectId, file) {
-  if (!file || !file.type.startsWith("image/")) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    const project = projects.find((p) => p.id === projectId);
-    if (!project) return;
-    project.cover = String(reader.result);
-    saveProjects();
+function setUploadStatus(message, isError = false) {
+  if (!modalUploadStatus) return;
+  modalUploadStatus.textContent = message;
+  modalUploadStatus.classList.toggle("is-error", isError);
+}
+
+function compressImageFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("No se pudo leer el archivo."));
+    reader.onload = () => {
+      const rawDataUrl = String(reader.result);
+      const img = new Image();
+      img.onerror = () =>
+        reject(
+          new Error(
+            "Formato no compatible en este navegador. Usa JPG, PNG o WebP."
+          )
+        );
+      img.onload = () => {
+        const MAX_WIDTH = 1280;
+        const scale = img.width > MAX_WIDTH ? MAX_WIDTH / img.width : 1;
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        try {
+          const compressed = canvas.toDataURL("image/jpeg", 0.82);
+          resolve(compressed);
+        } catch {
+          resolve(rawDataUrl);
+        }
+      };
+      img.src = rawDataUrl;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handleCoverUpload(projectId, file) {
+  if (!file) return;
+  const project = projects.find((p) => p.id === projectId);
+  if (!project) return;
+
+  setUploadStatus("Procesando imagen…");
+
+  try {
+    const dataUrl = await compressImageFile(file);
+    project.cover = dataUrl;
     renderProjects();
     if (state.activeProjectId === projectId && modal.open) {
       populateModal(project);
     }
-  };
-  reader.readAsDataURL(file);
+    const saved = saveProjects();
+    if (saved) {
+      setUploadStatus("Portada guardada en este navegador.");
+    } else {
+      setUploadStatus(
+        "La imagen se muestra ahora, pero excede el espacio local para guardarse.",
+        true
+      );
+    }
+  } catch (err) {
+    setUploadStatus(
+      err.message || "No se pudo cargar la imagen. Intenta con JPG o PNG.",
+      true
+    );
+  }
 }
 
 // Event Listeners
@@ -447,6 +504,12 @@ viewIndexBtn.addEventListener("click", () => setView("index"));
 modalCloseBtn.addEventListener("click", closeProjectModal);
 modalPrevBtn.addEventListener("click", () => stepModal(-1));
 modalNextBtn.addEventListener("click", () => stepModal(1));
+
+modalMediaStage.addEventListener("click", () => {
+  if (state.activeProjectId) {
+    modalFileInput.click();
+  }
+});
 
 modalFileInput.addEventListener("change", (e) => {
   const file = e.target.files[0];
@@ -464,6 +527,7 @@ modalRemoveCoverBtn.addEventListener("click", () => {
   saveProjects();
   renderProjects();
   populateModal(project);
+  setUploadStatus("Portada eliminada.");
 });
 
 modal.addEventListener("cancel", (e) => {
