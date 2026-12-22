@@ -1,10 +1,11 @@
 /**
  * Portafolio de Iker Gabriel Martínez del Valle
  * Datos extraídos de Portafolio_Actualizado.pdf.
- * Para fijar portadas en el sitio público, sube las imágenes a assets/
- * y actualiza el campo `cover` de cada proyecto (ej. "assets/tlali-nantli.jpg").
+ * Las portadas subidas se guardan localmente en el navegador (localStorage).
  */
-const PROJECTS = [
+const STORAGE_KEY = "iker_portfolio_v1";
+
+const DEFAULT_PROJECTS = [
   {
     id: "tlali-nantli",
     index: "01",
@@ -142,6 +143,32 @@ const PROJECTS = [
   }
 ];
 
+function loadProjects() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return structuredClone(DEFAULT_PROJECTS);
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed) && parsed.length) {
+      return parsed;
+    }
+  } catch (err) {
+    console.warn("No se pudo leer localStorage:", err);
+  }
+  return structuredClone(DEFAULT_PROJECTS);
+}
+
+function saveProjects() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+  } catch (err) {
+    alert(
+      "No se pudo guardar la imagen porque excede el límite de almacenamiento del navegador. Intenta con una imagen más ligera (JPG o WebP)."
+    );
+  }
+}
+
+let projects = loadProjects();
+
 const state = {
   category: "Todos",
   view: "gallery",
@@ -162,6 +189,8 @@ const modal = document.getElementById("project-modal");
 const modalCounter = document.getElementById("modal-counter");
 const modalCloseBtn = document.getElementById("modal-close-btn");
 const modalMediaStage = document.getElementById("modal-media-stage");
+const modalFileInput = document.getElementById("modal-file-input");
+const modalRemoveCoverBtn = document.getElementById("modal-remove-cover-btn");
 const modalCategory = document.getElementById("modal-category");
 const modalTitle = document.getElementById("modal-title");
 const modalDescription = document.getElementById("modal-description");
@@ -173,9 +202,9 @@ const modalNextBtn = document.getElementById("modal-next-btn");
 
 function getFilteredProjects() {
   if (state.category === "Todos") {
-    return PROJECTS;
+    return projects;
   }
-  return PROJECTS.filter((p) => p.categories.includes(state.category));
+  return projects.filter((p) => p.categories.includes(state.category));
 }
 
 function buildPlateMarkup(project) {
@@ -188,7 +217,7 @@ function buildPlateMarkup(project) {
       <div class="plate-num">${project.index}</div>
       <div class="plate-bottom">
         <span>${project.categories.join(" · ")}</span>
-        <span class="plate-hint">Ver detalle →</span>
+        <span class="plate-hint">+ Subir portada</span>
       </div>
     </div>
   `;
@@ -239,7 +268,7 @@ function renderProjects() {
         role="button"
         tabindex="0"
         data-project-id="${project.id}"
-        aria-label="Abrir detalles de ${project.title}"
+        aria-label="Abrir detalles o subir portada de ${project.title}"
       >
         ${renderMediaContent(project)}
       </div>
@@ -330,6 +359,7 @@ function populateModal(project) {
     list.length
   ).padStart(2, "0")}`;
   modalMediaStage.innerHTML = renderMediaContent(project);
+  modalRemoveCoverBtn.hidden = !project.cover;
   modalCategory.textContent = `${project.index} · ${project.context} · ${project.year}`;
   modalTitle.textContent = project.title;
   modalDescription.textContent = project.description;
@@ -365,7 +395,7 @@ function populateModal(project) {
 }
 
 function openProjectModal(projectId) {
-  const project = PROJECTS.find((p) => p.id === projectId);
+  const project = projects.find((p) => p.id === projectId);
   if (!project) return;
   state.activeProjectId = projectId;
   populateModal(project);
@@ -390,6 +420,22 @@ function stepModal(delta) {
   openProjectModal(list[nextIdx].id);
 }
 
+function handleCoverUpload(projectId, file) {
+  if (!file || !file.type.startsWith("image/")) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const project = projects.find((p) => p.id === projectId);
+    if (!project) return;
+    project.cover = String(reader.result);
+    saveProjects();
+    renderProjects();
+    if (state.activeProjectId === projectId && modal.open) {
+      populateModal(project);
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
 // Event Listeners
 filterTabs.forEach((tab) => {
   tab.addEventListener("click", () => setCategory(tab.dataset.category));
@@ -401,6 +447,24 @@ viewIndexBtn.addEventListener("click", () => setView("index"));
 modalCloseBtn.addEventListener("click", closeProjectModal);
 modalPrevBtn.addEventListener("click", () => stepModal(-1));
 modalNextBtn.addEventListener("click", () => stepModal(1));
+
+modalFileInput.addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (file && state.activeProjectId) {
+    handleCoverUpload(state.activeProjectId, file);
+  }
+  e.target.value = "";
+});
+
+modalRemoveCoverBtn.addEventListener("click", () => {
+  if (!state.activeProjectId) return;
+  const project = projects.find((p) => p.id === state.activeProjectId);
+  if (!project) return;
+  project.cover = "";
+  saveProjects();
+  renderProjects();
+  populateModal(project);
+});
 
 modal.addEventListener("cancel", (e) => {
   e.preventDefault();

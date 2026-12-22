@@ -227,6 +227,25 @@
       <article class="modal-body">
         <figure class="modal-figure">
           <div class="modal-media-stage" id="modal-media-stage"></div>
+          <div class="modal-upload-bar">
+            <label class="upload-inline-btn" for="modal-file-input">
+              Subir o cambiar portada
+            </label>
+            <input
+              type="file"
+              id="modal-file-input"
+              accept="image/*"
+              class="sr-only"
+            />
+            <button
+              type="button"
+              class="text-action-btn"
+              id="modal-remove-cover-btn"
+              hidden
+            >
+              Quitar imagen
+            </button>
+          </div>
         </figure>
 
         <div class="modal-info">
