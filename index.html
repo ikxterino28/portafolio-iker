@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iker Gabriel Martínez del Valle — Portafolio Audiovisual y Comunicación</title>
+  <meta
+    name="description"
+    content="Portafolio profesional de Iker Gabriel Martínez del Valle. Licenciado en Comunicación por la UAEH (2022–2026). Guion, grabación y edición de video, fotografía de producto y diseño de miniaturas."
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23f7f4ee'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-size='36' fill='%231e1b18'%3EI%3C/text%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a href="#top" class="brand" id="brand-link">
+        <span class="brand-name">Iker Martínez</span>
+        <span class="brand-role">Comunicación &amp; Audiovisual</span>
+      </a>
+      <nav class="site-nav" aria-label="Navegación principal">
+        <a href="#proyectos" class="nav-link" id="nav-proyectos">Proyectos</a>
+        <button type="button" class="nav-link nav-button" id="nav-manage-btn">
+          Gestionar archivos
+        </button>
+        <a href="#contacto" class="nav-link" id="nav-contacto">Contacto</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <p class="hero-eyebrow">Comunicación · Contenido audiovisual · Marketing digital</p>
+          <h1 id="hero-title" class="hero-title">
+            Iker Gabriel<br />
+            Martínez del Valle
+          </h1>
+          <p class="hero-subtitle">
+            Licenciado en Comunicación por la UAEH (2022–2026). Desarrollo guion,
+            grabación y edición de video, fotografía de producto y diseño de
+            miniaturas para contenido en redes.
+          </p>
+          <ul class="skills-list" aria-label="Habilidades principales">
+            <li>Guion</li>
+            <li>Edición de video y audio</li>
+            <li>Fotografía de producto</li>
+            <li>Miniaturas</li>
+            <li>Contenido para redes</li>
+          </ul>
+        </div>
+        <div class="hero-meta">
+          <dl class="meta-list">
+            <div class="meta-item">
+              <dt>Ubicación</dt>
+              <dd>Pachuca, Hidalgo</dd>
+            </div>
+            <div class="meta-item">
+              <dt>Archivo</dt>
+              <dd>07 proyectos · 2023–2026</dd>
+            </div>
+            <div class="meta-item">
+              <dt>Formación</dt>
+              <dd>UAEH · Comunicación</dd>
+            </div>
+          </dl>
+          <a href="#proyectos" class="scroll-cue" id="scroll-to-projects">
+            Trabajo seleccionado
+            <span aria-hidden="true">↓</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="portfolio-section" id="proyectos" aria-label="Trabajo seleccionado">
+      <div class="controls-bar">
+        <div
+          class="filter-group"
+          role="tablist"
+          aria-label="Filtrar proyectos por categoría"
+          id="filter-tabs"
+        >
+          <button
+            type="button"
+            class="filter-tab is-active"
+            role="tab"
+            aria-selected="true"
+            data-category="Todos"
+            id="filter-todos"
+          >
+            Todos
+          </button>
+          <button
+            type="button"
+            class="filter-tab"
+            role="tab"
+            aria-selected="false"
+            data-category="Video"
+            id="filter-video"
+          >
+            Video
+          </button>
+          <button
+            type="button"
+            class="filter-tab"
+            role="tab"
+            aria-selected="false"
+            data-category="Fotografía"
+            id="filter-fotografia"
+          >
+            Fotografía
+          </button>
+          <button
+            type="button"
+            class="filter-tab"
+            role="tab"
+            aria-selected="false"
+            data-category="Diseño"
+            id="filter-diseno"
+          >
+            Diseño
+          </button>
+          <button
+            type="button"
+            class="filter-tab"
+            role="tab"
+            aria-selected="false"
+            data-category="Guion"
+            id="filter-guion"
+          >
+            Guion
+          </button>
+        </div>
+
+        <div class="view-controls">
+          <span class="project-count" id="project-count" aria-live="polite">07 proyectos</span>
+          <div class="view-toggle" role="group" aria-label="Cambiar vista">
+            <button
+              type="button"
+              class="view-btn is-active"
+              id="view-gallery-btn"
+              aria-pressed="true"
+            >
+              Galería
+            </button>
+            <span class="view-sep" aria-hidden="true">/</span>
+            <button
+              type="button"
+              class="view-btn"
+              id="view-index-btn"
+              aria-pressed="false"
+            >
+              Índice
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gallery View -->
+      <div class="gallery-grid" id="gallery-grid" aria-live="polite"></div>
+
+      <!-- Index / Archive View -->
+      <div class="index-view" id="index-view" hidden>
+        <div class="index-header" aria-hidden="true">
+          <span>N.º</span>
+          <span>Proyecto</span>
+          <span>Contexto</span>
+          <span>Categoría</span>
+          <span class="align-right">Año</span>
+        </div>
+        <ul class="index-list" id="index-list"></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="contacto">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <p class="footer-name">Iker Gabriel Martínez del Valle</p>
+        <p class="footer-note">Pachuca, Hidalgo · Licenciado en Comunicación (UAEH)</p>
+      </div>
+      <div class="footer-right">
+        <a
+          href="mailto:ikergabo284@gmail.com"
+          class="footer-link"
+          id="footer-email"
+        >
+          ikergabo284@gmail.com
+        </a>
+        <a
+          href="https://www.linkedin.com/in/iker-mart%C3%ADnez-9b2661451/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="footer-link"
+          id="footer-linkedin"
+        >
+          LinkedIn ↗
+        </a>
+        <a href="#top" class="footer-link" id="back-to-top">Volver arriba ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Project Detail Modal -->
+  <dialog class="project-modal" id="project-modal" aria-labelledby="modal-title">
+    <div class="modal-shell">
+      <div class="modal-topbar">
+        <span class="modal-counter" id="modal-counter">01 / 07</span>
+        <button
+          type="button"
+          class="modal-close"
+          id="modal-close-btn"
+          aria-label="Cerrar detalle del proyecto"
+        >
+          Cerrar <span aria-hidden="true">×</span>
+        </button>
+      </div>
+
+      <article class="modal-body">
+        <figure class="modal-figure">
+          <div class="modal-media-stage" id="modal-media-stage"></div>
+          <div class="modal-upload-bar">
+            <label class="upload-inline-btn" for="modal-file-input">
+              Subir o cambiar portada
+            </label>
+            <input
+              type="file"
+              id="modal-file-input"
+              accept="image/*"
+              class="sr-only"
+            />
+            <button
+              type="button"
+              class="text-action-btn"
+              id="modal-remove-cover-btn"
+              hidden
+            >
+              Quitar imagen
+            </button>
+          </div>
+        </figure>
+
+        <div class="modal-info">
+          <div class="modal-heading-group">
+            <p class="modal-category" id="modal-category"></p>
+            <h2 class="modal-title" id="modal-title"></h2>
+          </div>
+
+          <p class="modal-description" id="modal-description"></p>
+          <p class="modal-result" id="modal-result" hidden></p>
+
+          <dl class="modal-specs" id="modal-specs"></dl>
+
+          <div class="modal-external-links" id="modal-external-links"></div>
+
+          <div class="modal-nav">
+            <button type="button" class="modal-nav-btn" id="modal-prev-btn">
+              <span aria-hidden="true">←</span> Anterior
+            </button>
+            <button type="button" class="modal-nav-btn" id="modal-next-btn">
+              Siguiente <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </dialog>
+
+  <!-- File & Portfolio Manager Drawer -->
+  <dialog class="manager-modal" id="manager-modal" aria-labelledby="manager-title">
+    <div class="manager-shell">
+      <div class="manager-topbar">
+        <div>
+          <p class="manager-eyebrow">Administración local</p>
+          <h2 class="manager-title" id="manager-title">Gestionar archivos y proyectos</h2>
+        </div>
+        <button
+          type="button"
+          class="modal-close"
+          id="manager-close-btn"
+          aria-label="Cerrar panel de archivos"
+        >
+          Cerrar <span aria-hidden="true">×</span>
+        </button>
+      </div>
+
+      <p class="manager-intro">
+        Sube imágenes de portada (fotogramas, miniaturas o fotos de platillos) para cada
+        proyecto o agrega nuevos enlaces. Todo se guarda en tu navegador y puedes exportar
+        tu archivo de respaldo en cualquier momento.
+      </p>
+
+      <div class="manager-actions">
+        <button type="button" class="action-btn-primary" id="export-json-btn">
+          Exportar datos (JSON)
+        </button>
+        <label class="action-btn-secondary" for="import-json-input">
+          Importar respaldo
+        </label>
+        <input type="file" id="import-json-input" accept="application/json" class="sr-only" />
+        <button type="button" class="action-btn-secondary" id="reset-defaults-btn">
+          Restaurar originales
+        </button>
+      </div>
+
+      <div class="manager-list" id="manager-list"></div>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
